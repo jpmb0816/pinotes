@@ -14,21 +14,47 @@ document
 document
   .querySelectorAll(".brand")
   .forEach((b) => (b.innerHTML = icon("notebook-pen") + "PiNotes"));
+function applyTheme(theme) {
+  const root = document.documentElement;
+  const changed = root.dataset.theme !== theme;
+  root.dataset.theme = theme;
+  const next = theme === "dark" ? "Light" : "Dark";
+  for (const button of document.querySelectorAll(".theme")) {
+    button.title = "Switch to " + next.toLowerCase() + " mode";
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = icon(theme === "dark" ? "sun" : "moon") + next + " mode";
+  }
+  if (changed && !$("#login").hidden) landscape();
+}
+for (const button of document.querySelectorAll(".theme")) {
+  button.onclick = () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(themeKey, theme); } catch {}
+    applyTheme(theme);
+  };
+}
+applyTheme(preferredTheme());
+systemTheme.addEventListener("change", () => applyTheme(preferredTheme()));
+window.addEventListener("storage", (e) => {
+  if (e.key === themeKey || e.key === null) applyTheme(preferredTheme());
+});
+
 function landscape() {
+  const night = document.documentElement.dataset.theme === "dark";
   const c = $("canvas").getContext("2d");
   let seed = 42;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const sky = c.createLinearGradient(0, 0, 0, 1100);
-  sky.addColorStop(0, "#c9d9ce");
-  sky.addColorStop(0.63, "#f9e9c9");
-  sky.addColorStop(1, "#ffbf82");
+  sky.addColorStop(0, night ? "#0c2530" : "#c9d9ce");
+  sky.addColorStop(0.63, night ? "#325363" : "#f9e9c9");
+  sky.addColorStop(1, night ? "#91a6a5" : "#ffbf82");
   c.fillStyle = sky;
   c.fillRect(0, 0, 1200, 1600);
-  c.fillStyle = "#fff9dd";
+  c.fillStyle = night ? "#f2f5de" : "#fff9dd";
   c.beginPath();
   c.arc(815, 770, 113, 0, 7);
   c.fill();
-  c.strokeStyle = "#365650";
+  c.strokeStyle = night ? "#b9d1cd" : "#365650";
   c.lineWidth = 3;
   for (let [x, y, s] of [
     [620, 673, 21],
@@ -41,15 +67,10 @@ function landscape() {
     c.quadraticCurveTo(x + 4, y - 10, x + s, y - 11);
     c.stroke();
   }
-  [
-    "#ddac7c",
-    "#bd9873",
-    "#919379",
-    "#608277",
-    "#38685e",
-    "#1d5048",
-    "#103833",
-  ].forEach((color, i) => {
+  const hills = night
+    ? ["#5f7a85", "#4b6b79", "#385965", "#264951", "#1c3d43", "#102f35", "#092227"]
+    : ["#ddac7c", "#bd9873", "#919379", "#608277", "#38685e", "#1d5048", "#103833"];
+  hills.forEach((color, i) => {
     c.fillStyle = color;
     let drift = 0;
     for (let x = -100; x < 1300; x++) {
@@ -186,6 +207,7 @@ function initial() {
 }
 function change() {
   dirty = true;
+  if (conflict) return;
   $("#saved").textContent = "Saving…";
   clearTimeout(timer);
   timer = setTimeout(save, 350);
@@ -223,9 +245,58 @@ window.onbeforeunload = (e) => {
     e.returnValue = true;
   }
 };
-document.onvisibilitychange = () => {
-  if (document.hidden) save();
-};
+let checking = false, composing = false;
+function canSync() {
+  return !dirty && !saving && !conflict && !composing && !$("dialog").open;
+}
+async function sync() {
+  if (checking || !canSync()) return;
+  checking = true;
+  const revision = user.revision;
+  try {
+    const response = await fetch("/api/workspace?since=" + revision, {
+      signal: AbortSignal.timeout(12000),
+    });
+    if (response.status === 401) {
+      if (canSync()) location.reload();
+      return;
+    }
+    if (!response.ok) throw Error("Sync failed");
+    const latest = await response.json();
+    // Edits or a save may have started while the request was in flight.
+    if (!canSync() || revision !== user.revision) return;
+    if (latest.name !== user.name) return location.reload();
+    if (latest.revision !== revision && latest.workspace) {
+      data = latest.workspace;
+      if (!views[view] && !section(view)) view = "all";
+      const visible = filtered();
+      const current = visible.find(p => p.id === page?.id);
+      if (current) {
+        const previous = page;
+        page = current;
+        list();
+        meta();
+        if (previous.title !== page.title) $("#title").value = page.title;
+        if (JSON.stringify(previous.ops) !== JSON.stringify(page.ops)) {
+          const scroll = $("article").scrollTop;
+          const range = editor.getSelection();
+          editor.setContents(page.ops, "silent");
+          editor.history.clear();
+          if (range) editor.setSelection(range.index, range.length, "silent");
+          $("article").scrollTop = scroll;
+        }
+      } else {
+        openPage(visible[0]);
+      }
+      user.revision = latest.revision;
+    }
+    $("#saved").innerHTML = icon("cloud-check") + "Saved";
+  } catch {
+    if (canSync()) $("#saved").textContent = "Sync paused · Retrying";
+  } finally {
+    checking = false;
+  }
+}
 const sections = () => data.books.flatMap((b) => b.sections);
 const book = (id) =>
   data.books.find((b) => b.sections.some((s) => s.id === id));
@@ -275,14 +346,15 @@ function list() {
           b.sections.map((s) => row(s.id, "bookmark", s.name)).join(""),
       )
       .join("");
-  $("#list h2").textContent = q
-    ? "Search results"
-    : views[view]?.[1] || section(view).name;
+  const [symbol, heading] = q
+    ? ["search", "Search results"]
+    : views[view] || ["bookmark", section(view).name];
+  $("#list h2").innerHTML = icon(symbol) + esc(heading);
   $("#cards").innerHTML =
     filtered()
       .map(
         (p) =>
-          `<button data-page="${p.id}" class="card ${p === page ? "selected" : ""}"><strong>${p.star ? icon("star") : ""}${esc(p.title || "Untitled")}</strong><span>${esc(plain(p).slice(0, 130) || "Empty page")}</span><small>${date(p)} · ${esc(section(p.section).name)}</small></button>`,
+          `<button data-page="${p.id}" class="card ${p.star ? "starred" : ""} ${p === page ? "selected" : ""}"><strong>${icon(p.star ? "star" : p.deleted ? "trash-2" : "file-text")}${esc(p.title || "Untitled")}</strong><span>${esc(plain(p).slice(0, 130) || "Empty page")}</span><small>${date(p)} · ${esc(section(p.section).name)}</small></button>`,
       )
       .join("") || "<p>No pages found</p>";
 }
@@ -320,7 +392,8 @@ function openPage(p) {
     $("#actions").innerHTML = "";
     $("#empty").innerHTML =
       icon("notebook") +
-      '<h2>No page selected</h2><button class="primary" data-action="new">New page</button>';
+      '<h2>No page selected</h2><button class="primary" data-action="new">' +
+      icon("plus") + "New page</button>";
     return;
   }
   meta();
@@ -568,5 +641,11 @@ async function init() {
   };
   select("all");
   if (!user.workspace) change();
+  document.addEventListener("compositionstart", () => composing = true);
+  document.addEventListener("compositionend", () => composing = false);
+  document.onvisibilitychange = () => document.hidden ? save() : sync();
+  window.addEventListener("focus", sync);
+  window.addEventListener("online", () => dirty ? save() : sync());
+  setInterval(sync, 2000);
 }
 init();

@@ -8,6 +8,7 @@ PiNotes is a self-hosted note-taking app for individuals and small groups. Each 
 - Write formatted notes with headings, lists, checkboxes, links, quotes and code blocks.
 - Find pages by title, content or tag. Star frequently used pages.
 - Autosave changes to SQLite, restore trashed pages and export individual pages as plain text.
+- Choose **Dark mode** or **Light mode** on the sign-in screen or in the sidebar. PiNotes follows your device theme until you choose one, then remembers your choice in this browser.
 - Use a desktop or mobile browser. Fonts, Lucide icons and the Quill editor are served locally.
 
 ## Install
@@ -45,6 +46,8 @@ Use Git, Node.js 22.13 or newer and npm. The commands below use Bash. No separat
 
 **Write your first note.** Use the plus beside **Notebooks** to create a notebook. Each starts with a General section. Use the plus beside a notebook to add sections. Select a section, choose **New page**, enter a title and start typing. Wait for **Saved** before closing the tab.
 
+**Sync across devices.** Sign in with the same account on each device. Open tabs check for saved changes every two seconds and when you return to the tab. Only a changed workspace is downloaded. The current page stays open when possible. Finish saving on one device before editing on another. If you see **Changed elsewhere. Reload.**, use the download icon to save your unsaved workspace before reloading. Reapply any edits you want to keep to the latest version.
+
 **Organize and find notes.** Select the notebook path above the editor to move a page. Use **Add tag** to label it or the star to add it to Favorites. Press Ctrl+K or Cmd+K to search all active pages. On a phone, use the back arrow to see the page list and the menu to open navigation.
 
 **Recover or export.** Open **Trash**, select a page and choose **Restore page**. Permanent deletion cannot be undone. The download button on an active page exports its title and body without formatting.
@@ -60,6 +63,7 @@ Use Git, Node.js 22.13 or newer and npm. The commands below use Bash. No separat
 | SECURE_COOKIE | Off | Set to 1 behind HTTPS |
 
 The default server is local to your computer. For remote access, use an HTTPS reverse proxy and set `SECURE_COOKIE=1`. Keep the database outside the public directory and any custom data directory outside version control.
+An optional LAN HTTPS listener uses the same port on a separate IPv4 address. Keep HOST on loopback. Put the address in `lan-ip` and a matching PEM certificate and private key in `lan.crt` and `lan.key` inside the private data directory. Restart PiNotes after changing these files.
 
 Stop PiNotes before copying the data directory to protected storage. To restore, stop the server, preserve the current directory, replace it with the backup and restart. Backups include all notes, password hashes and sessions. Restrict access to the server and backups. Note contents are stored unencrypted.
 

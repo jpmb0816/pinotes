@@ -88,7 +88,7 @@ app.post("/api/login", async (req, res) => {
     .cookie("pinotes", sid, {
       httpOnly: true,
       sameSite: "strict",
-      secure: process.env.SECURE_COOKIE === "1",
+      secure: req.secure || process.env.SECURE_COOKIE === "1",
       maxAge,
     })
     .json({});
@@ -116,7 +116,13 @@ app.post("/api/users", async (req, res) => {
   if (!(await create(name, password))) return res.sendStatus(409);
   res.json({});
 });
+const revisionFor = sql("SELECT revision FROM users WHERE name=?");
 app.get("/api/workspace", (req, res) => {
+  if (req.query.since !== undefined) {
+    const { revision } = revisionFor.get(req.user.name);
+    if (String(revision) === req.query.since)
+      return res.json({ name: req.user.name, revision });
+  }
   const { workspace, revision } = sql(
     "SELECT workspace,revision FROM users WHERE name=?",
   ).get(req.user.name);
@@ -137,6 +143,28 @@ app.put("/api/workspace", (req, res) => {
   if (!saved.changes) return res.sendStatus(409);
   res.json({ revision: revision + 1 });
 });
+// A separate LAN listener keeps the loopback reverse proxy available.
+function serveLan(port) {
+  if (!fs.existsSync(dir + "/lan-ip")) return;
+  try {
+    const ip = fs.readFileSync(dir + "/lan-ip", "utf8").trim();
+    if (require("node:net").isIPv4(ip) === false || ip === "0.0.0.0")
+      throw Error("Expected a specific IPv4 address in lan-ip");
+    const server = require("node:https").createServer({
+      key: fs.readFileSync(dir + "/lan.key"),
+      cert: fs.readFileSync(dir + "/lan.crt"),
+    }, app);
+    server.on("error", (error) => {
+      console.error("LAN HTTPS:", error.message);
+      if (error.code === "EADDRNOTAVAIL")
+        setTimeout(() => server.listen(port, ip), 15000).unref();
+    });
+    server.listen(port, ip, () => console.log("PiNotes https://" + ip + ":" + port));
+  } catch (error) {
+    console.error("LAN HTTPS:", error.message);
+  }
+}
+
 async function start() {
   if (!sql("SELECT name FROM users WHERE admin=1").get()) {
     const name = process.env.ADMIN_USERNAME;
@@ -149,6 +177,7 @@ async function start() {
   }
   const port = Number(process.env.PORT || 3180),
     host = process.env.HOST || "127.0.0.1";
+  serveLan(port);
   app.listen(port, host, () =>
     console.log("PiNotes http://" + host + ":" + port),
   );

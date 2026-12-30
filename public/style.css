@@ -13,7 +13,41 @@
   --ink: #193e36;
   --green: #21644e;
   --line: #e2e6e2;
-  --muted: #697972;
+  color-scheme: light;
+  --muted: #607169;
+  --base: #fdfdfa;
+  --surface: #fff;
+  --list: #f7f9f6;
+  --sidebar: #163e35;
+  --border: #d6dcd7;
+  --hint: #65756d;
+  --selection: #e8f3ea;
+  --selection-line: #80ab97;
+  --preview: #54655e;
+  --text: #2e4039;
+  --tag: #edf3ea;
+  --accent: #21644e;
+  --error: #a03524;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e5f1eb;
+  --green: #247356;
+  --line: #30433d;
+  --muted: #acbfb6;
+  --base: #101b19;
+  --surface: #172421;
+  --list: #111e1b;
+  --sidebar: #0b3029;
+  --border: #40564e;
+  --hint: #95aca2;
+  --selection: #203e34;
+  --selection-line: #599d80;
+  --preview: #bed0c8;
+  --text: #dae7e0;
+  --tag: #27463c;
+  --accent: #9de3be;
+  --error: #ffa696;
 }
 body {
   margin: 0;
@@ -22,7 +56,7 @@ body {
     14px Inter,
     Arial,
     sans-serif;
-  background: #fdfdfa;
+  background: var(--base);
 }
 button,
 input,
@@ -112,6 +146,21 @@ footer {
 .primary:hover {
   background: #184b3d;
 }
+#login .theme {
+  position: absolute;
+  top: clamp(18px, 4vw, 40px);
+  right: clamp(18px, 4vw, 40px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 9px 13px;
+}
+#login .theme:hover {
+  background: var(--selection);
+}
+aside .theme {
+  margin-bottom: 6px;
+}
 #login {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -142,7 +191,7 @@ h1 {
   top: 19%;
 }
 em {
-  color: #316950;
+  color: var(--accent);
 }
 #signin {
   width: min(390px, 78%);
@@ -169,8 +218,8 @@ label {
 .field,
 #modal input,
 select {
-  background: white;
-  border: 1px solid #d6dcd7;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   margin-top: 9px;
   padding: 0 14px;
@@ -181,11 +230,11 @@ select {
 }
 .field svg,
 ::placeholder {
-  color: #86928b;
+  color: var(--hint);
 }
 .field:focus-within,
 #modal input:focus {
-  border-color: var(--green);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px #21644e12;
 }
 .field input {
@@ -201,7 +250,7 @@ form .primary {
 }
 output {
   display: block;
-  color: #a03524;
+  color: var(--error);
   margin-top: 12px;
 }
 footer {
@@ -214,7 +263,7 @@ footer {
   height: 100dvh;
   display: grid;
   grid-template-columns: 236px 306px minmax(0, 1fr);
-  background: white;
+  background: var(--surface);
   overflow: hidden;
 }
 aside,
@@ -224,7 +273,7 @@ article {
   overflow: auto;
 }
 aside {
-  background: #163e35;
+  background: var(--sidebar);
   color: #daeae2;
   padding: 26px 15px 16px;
   display: flex;
@@ -248,6 +297,7 @@ nav {
   flex: 1;
   overflow: auto;
 }
+aside .theme,
 nav > button,
 #account > button {
   justify-content: start;
@@ -310,13 +360,13 @@ aside button:hover,
 }
 #account b {
   background: #f6d8a9;
-  color: var(--ink);
+  color: #193e36;
   padding: 8px;
   border-radius: 50%;
   font-size: 12px;
 }
 #list {
-  background: #f7f9f6;
+  background: var(--list);
   border-right: 1px solid var(--line);
   padding: 18px;
 }
@@ -327,6 +377,16 @@ header {
 header h2 {
   flex: 1;
   overflow-wrap: anywhere;
+}
+#list h2 svg,
+.card strong svg {
+  vertical-align: -0.12em;
+  color: var(--accent);
+  margin-right: 8px;
+}
+.card strong svg {
+  width: 15px;
+  height: 15px;
 }
 #list .field {
   margin: 17px 0;
@@ -341,19 +401,19 @@ header h2 {
   padding: 16px;
   margin: 9px 0;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
 }
 .selected,
 .selected:hover {
-  border-color: #80ab97;
-  background: #e8f3ea;
+  border-color: var(--selection-line);
+  background: var(--selection);
 }
 .card strong,
 .card small {
   display: block;
 }
-.card strong svg,
+.card.starred strong svg,
 .favorite button:first-child svg {
   fill: #efbb57;
   color: #c79335;
@@ -369,7 +429,7 @@ header h2 {
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.55;
-  color: #54655e;
+  color: var(--preview);
   font-weight: 400;
   margin: 7px 0 12px;
 }
@@ -416,8 +476,8 @@ article header {
   padding: 5px 0;
 }
 .tag {
-  background: #edf3ea;
-  color: #467057;
+  background: var(--tag);
+  color: var(--accent);
   padding: 5px 9px !important;
   overflow-wrap: anywhere;
 }
@@ -435,14 +495,48 @@ article header {
   font:
     16px/1.75 Inter,
     sans-serif;
-  color: #2e4039;
+  color: var(--text);
 }
 #editor .ql-editor {
   padding: 24px 2px;
   min-height: 50vh;
   line-height: 1.75;
 }
+#toolbar .ql-picker,
+#editor .ql-tooltip {
+  color: var(--text);
+}
+#toolbar .ql-stroke {
+  stroke: currentColor;
+}
+#toolbar .ql-fill {
+  fill: currentColor;
+}
+#toolbar button,
+#toolbar .ql-picker-label {
+  color: var(--preview);
+}
+#toolbar button:is(:hover, :focus-visible, .ql-active),
+#toolbar .ql-picker-label:is(:hover, .ql-active),
+#toolbar .ql-picker-item:is(:hover, .ql-selected) {
+  color: var(--accent);
+  background: var(--tag);
+}
+#toolbar .ql-picker-options,
+#editor .ql-tooltip,
+#editor .ql-tooltip input {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 4px 16px #0002;
+}
+#editor a {
+  color: var(--accent);
+}
+#editor li:is([data-list="checked"], [data-list="unchecked"]) > .ql-ui {
+  color: var(--accent);
+}
 #editor .ql-editor:before {
+  color: var(--hint);
   left: 2px;
 }
 #editor h2 {
@@ -460,6 +554,7 @@ article header {
   margin: 18px;
 }
 dialog {
+  background: var(--surface);
   border: 0;
   padding: 28px;
   border-radius: 18px;
@@ -501,7 +596,7 @@ dialog::backdrop {
     left: 236px;
     top: 12px;
     z-index: 6;
-    background: white;
+    background: var(--surface);
   }
 }
 @media (max-width: 760px) {
@@ -513,6 +608,12 @@ dialog::backdrop {
   #desk.reading #list,
   #desk:not(.reading) article {
     display: none;
+  }
+  #login .theme {
+    top: 32px;
+    right: 6%;
+    font-size: 12px;
+    padding: 8px 10px;
   }
   #signin {
     width: min(86%, 390px);
