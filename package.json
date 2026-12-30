@@ -1,0 +1,22 @@
+{
+  "name": "pinotes",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "express": "^5.3.0",
+    "lucide-static": "^1.97.0",
+    "quill": "^2.0.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

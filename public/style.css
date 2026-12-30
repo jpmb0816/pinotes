@@ -1,0 +1,555 @@
+@font-face {
+  font-family: Inter;
+  src: url(/inter.woff2);
+  font-weight: 100 900;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #193e36;
+  --green: #21644e;
+  --line: #e2e6e2;
+  --muted: #697972;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px Inter,
+    Arial,
+    sans-serif;
+  background: #fdfdfa;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  min-width: 0;
+}
+button,
+.brand,
+header,
+.field,
+.book,
+.caption,
+#meta,
+#actions,
+#saved,
+footer,
+#account div,
+.users div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button {
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 7px;
+  justify-content: center;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+button:hover {
+  background: #819e9122;
+}
+button:focus-visible {
+  outline: 2px solid #8fcdb1;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+input {
+  outline: none;
+  width: 100%;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  letter-spacing: -0.04em;
+  font-size: 21px;
+}
+p,
+small,
+footer {
+  color: var(--muted);
+}
+.brand {
+  font-weight: 720;
+  font-size: 25px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+  stroke-width: 2;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  font-weight: 600;
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+}
+.primary:hover {
+  background: #184b3d;
+}
+#login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  padding: 20px;
+}
+#art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: clamp(32px, 4.4vw, 85px);
+  container-type: inline-size;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  object-fit: fill;
+}
+h1 {
+  font:
+    normal min(12.8cqw, 8vh)/1.05 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  position: absolute;
+  top: 19%;
+}
+em {
+  color: #316950;
+}
+#signin {
+  width: min(390px, 78%);
+  place-self: center;
+}
+#signin .brand,
+#back,
+#menu {
+  display: none;
+}
+#signin h2 {
+  font-size: 36px;
+}
+#signin p {
+  font-size: 15px;
+  margin: 10px 0 36px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 570;
+  margin: 22px 0 0;
+}
+.field,
+#modal input,
+select {
+  background: white;
+  border: 1px solid #d6dcd7;
+  border-radius: 10px;
+  margin-top: 9px;
+  padding: 0 14px;
+  height: 51px;
+  font-weight: 400;
+  box-shadow: 0 2px 3px #14392f04;
+  width: 100%;
+}
+.field svg,
+::placeholder {
+  color: #86928b;
+}
+.field:focus-within,
+#modal input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #21644e12;
+}
+.field input {
+  height: 100%;
+}
+#show {
+  margin-right: -6px;
+}
+form .primary {
+  margin-top: 28px;
+  height: 51px;
+  font-size: 15px;
+}
+output {
+  display: block;
+  color: #a03524;
+  margin-top: 12px;
+}
+footer {
+  margin-top: 36px;
+  justify-content: center;
+  font-size: 13px;
+  gap: 7px;
+}
+#desk {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 236px 306px minmax(0, 1fr);
+  background: white;
+  overflow: hidden;
+}
+aside,
+#list,
+article {
+  min-width: 0;
+  overflow: auto;
+}
+aside {
+  background: #163e35;
+  color: #daeae2;
+  padding: 26px 15px 16px;
+  display: flex;
+  flex-direction: column;
+}
+aside .brand {
+  padding-left: 10px;
+  color: white;
+  font-size: 22px;
+}
+aside .primary {
+  margin: 29px 0 21px;
+  background: #c2edd1;
+  color: #153d33;
+  padding: 12px;
+}
+aside .primary:hover {
+  background: #dff7e6;
+}
+nav {
+  flex: 1;
+  overflow: auto;
+}
+nav > button,
+#account > button {
+  justify-content: start;
+  width: 100%;
+  padding: 12px;
+  gap: 13px;
+}
+nav button:hover,
+aside button:hover,
+.active {
+  background: #ffffff16;
+  color: white;
+}
+.caption,
+.book,
+#account div {
+  padding: 7px 3px 7px 12px;
+}
+.caption {
+  margin-top: 24px;
+  color: #acc7b8;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.caption button,
+.book button,
+#account div button,
+.users small {
+  margin-left: auto;
+}
+.book {
+  padding-block: 3px;
+}
+.book strong,
+.card strong,
+.card small,
+#move {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book ~ button {
+  padding: 9px 10px 9px 32px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.book ~ button svg {
+  width: 15px;
+  color: #a4c9b4;
+}
+#account {
+  border-top: 1px solid #ffffff21;
+  padding-top: 10px;
+}
+#account div {
+  overflow-wrap: anywhere;
+}
+#account b {
+  background: #f6d8a9;
+  color: var(--ink);
+  padding: 8px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+#list {
+  background: #f7f9f6;
+  border-right: 1px solid var(--line);
+  padding: 18px;
+}
+header {
+  height: 44px;
+  justify-content: space-between;
+}
+header h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#list .field {
+  margin: 17px 0;
+  height: 40px;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  margin: 9px 0;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+}
+.selected,
+.selected:hover {
+  border-color: #80ab97;
+  background: #e8f3ea;
+}
+.card strong,
+.card small {
+  display: block;
+}
+.card strong svg,
+.favorite button:first-child svg {
+  fill: #efbb57;
+  color: #c79335;
+  width: 15px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.card span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #54655e;
+  font-weight: 400;
+  margin: 7px 0 12px;
+}
+article header {
+  height: 70px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+#move {
+  justify-content: start;
+}
+#saved {
+  margin-left: auto;
+  font-size: 12px;
+  gap: 5px;
+}
+#actions,
+#meta {
+  gap: 3px;
+}
+#paper {
+  width: min(86%, 820px);
+  margin: 50px auto;
+}
+#title {
+  font-size: clamp(26px, 2.6vw, 42px);
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+#meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 14px 0 24px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#meta svg,
+#saved svg {
+  width: 15px;
+}
+#meta button {
+  padding: 5px 0;
+}
+.tag {
+  background: #edf3ea;
+  color: #467057;
+  padding: 5px 9px !important;
+  overflow-wrap: anywhere;
+}
+#toolbar {
+  border: 0;
+  border-block: 1px solid var(--line);
+  padding: 11px 0;
+}
+#toolbar .ql-formats {
+  margin: 2px 6px 2px 0;
+}
+#editor {
+  border: none;
+  height: auto;
+  font:
+    16px/1.75 Inter,
+    sans-serif;
+  color: #2e4039;
+}
+#editor .ql-editor {
+  padding: 24px 2px;
+  min-height: 50vh;
+  line-height: 1.75;
+}
+#editor .ql-editor:before {
+  left: 2px;
+}
+#editor h2 {
+  font-size: 22px;
+}
+#editor .ql-tooltip {
+  z-index: 4;
+}
+#empty {
+  text-align: center;
+  margin: 18vh auto;
+  width: 220px;
+}
+#empty h2 {
+  margin: 18px;
+}
+dialog {
+  border: 0;
+  padding: 28px;
+  border-radius: 18px;
+  color: inherit;
+  width: min(420px, 94vw);
+}
+dialog::backdrop {
+  background: #0e282766;
+}
+.users {
+  max-height: 25vh;
+  overflow: auto;
+}
+.users div {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) {
+  #desk {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+  #menu {
+    display: flex;
+  }
+  aside {
+    display: none;
+  }
+  .menu aside {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 232px;
+    z-index: 5;
+    box-shadow: 10px 0 40px #1234;
+  }
+  .menu #menu {
+    position: fixed;
+    left: 236px;
+    top: 12px;
+    z-index: 6;
+    background: white;
+  }
+}
+@media (max-width: 760px) {
+  #login {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  #art,
+  #desk.reading #list,
+  #desk:not(.reading) article {
+    display: none;
+  }
+  #signin {
+    width: min(86%, 390px);
+    padding: 36px 0;
+  }
+  #signin .brand {
+    display: flex;
+    margin-bottom: 54px;
+  }
+  #desk {
+    display: block;
+  }
+  #list,
+  article {
+    height: 100%;
+  }
+  #back {
+    display: flex;
+  }
+  article header {
+    padding: 0 8px;
+    gap: 1px;
+  }
+  #paper {
+    width: 90%;
+    margin: 30px auto;
+  }
+  #toolbar .ql-formats {
+    margin-right: 0;
+  }
+  #saved {
+    font-size: 10px;
+  }
+  #saved svg {
+    display: none;
+  }
+  #saved button svg {
+    display: block;
+  }
+}
